@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1d4ed8" />
+  <title>Transcheck — Final Application</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Auth Overlay (Login / Register) -->
+  <div class="auth-screen" id="authScreen" hidden>
+    <div class="auth-card">
+      <div class="auth-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L3 7v6c0 5.5 3.8 10.6 9 12 5.2-1.4 9-6.5 9-12V7l-9-5z"></path>
+            <path d="M9 12l2 2 4-4"></path>
+          </svg>
+        </span>
+        <div>
+          <h1>Transcheck</h1>
+          <p>Document Translation Assistant</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs" role="tablist" aria-label="Account access">
+        <button class="auth-tab active" type="button" data-auth-mode="login" role="tab" aria-selected="true">Sign In</button>
+        <button class="auth-tab" type="button" data-auth-mode="register" role="tab" aria-selected="false">Create Account</button>
+      </div>
+
+      <form id="authForm" novalidate>
+        <div class="field" id="authNameWrap" hidden>
+          <label for="authName">Full Name</label>
+          <input type="text" id="authName" placeholder="e.g. Nithya Sree" autocomplete="name" />
+        </div>
+
+        <div class="field">
+          <label for="authEmail">Email Address</label>
+          <input type="email" id="authEmail" placeholder="you@example.com" autocomplete="email" required />
+        </div>
+
+        <div class="field">
+          <label for="authPassword">Password</label>
+          <input type="password" id="authPassword" placeholder="Minimum 6 characters" autocomplete="current-password" required />
+        </div>
+
+        <p class="form-error" id="authError" role="alert" hidden></p>
+
+        <button class="btn btn-primary btn-block" type="submit" id="authSubmitBtn">Sign In</button>
+      </form>
+
+      <div class="auth-divider"><span>or</span></div>
+      <button class="btn btn-secondary btn-block" type="button" id="demoLoginBtn">Continue with Demo Account</button>
+    </div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div class="app-layout" id="appShell">
+    <!-- Desktop Sidebar -->
+    <aside class="sidebar" aria-label="Primary navigation">
+      <a class="brand sidebar-brand" href="#home" data-nav="home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L3 7v6c0 5.5 3.8 10.6 9 12 5.2-1.4 9-6.5 9-12V7l-9-5z"></path>
+            <path d="M9 12l2 2 4-4"></path>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">Transcheck</span>
+          <span class="brand-tag">Final Presentation Build</span>
+        </span>
+      </a>
+
+      <nav class="side-nav" aria-label="App sections">
+        <button class="side-item active" type="button" data-nav="home">
+          <span class="icon-box" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1z"></path>
+            </svg>
+          </span>
+          <span>Home</span>
+        </button>
+
+        <button class="side-item" type="button" data-nav="search">
+          <span class="icon-box" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </span>
+          <span>Search &amp; Eligibility</span>
+        </button>
+
+        <button class="side-item" type="button" data-nav="documents">
+          <span class="icon-box" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="12" y1="18" x2="12" y2="12"></line>
+              <polyline points="9 15 12 12 15 15"></polyline>
+            </svg>
+          </span>
+          <span>Documents</span>
+          <span class="nav-pill" id="sidePendingBadge">2</span>
+        </button>
+
+        <button class="side-item" type="button" data-nav="checklist">
+          <span class="icon-box" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 11 12 14 22 4"></polyline>
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+            </svg>
+          </span>
+          <span>Checklist</span>
+        </button>
+
+        <button class="side-item" type="button" data-nav="notifications">
+          <span class="icon-box" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+          </span>
+          <span>Notifications</span>
+          <span class="nav-pill nav-pill-alert" id="sideNotifBadge">2</span>
+        </button>
+
+        <button class="side-item" type="button" data-nav="profile">
+          <span class="icon-box" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+          </span>
+          <span>Profile &amp; QA</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="btn btn-secondary btn-sm btn-block" type="button" id="sidebarSignOutBtn">Sign Out</button>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div class="topbar-left">
+            <a class="brand mobile-brand" href="#home" data-nav="home" aria-label="Transcheck Home">
+              <span class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2L3 7v6c0 5.5 3.8 10.6 9 12 5.2-1.4 9-6.5 9-12V7l-9-5z"></path>
+                  <path d="M9 12l2 2 4-4"></path>
+                </svg>
+              </span>
+            </a>
+            <div class="page-title-group">
+              <span class="topbar-kicker">Transcheck</span>
+              <span class="topbar-title" id="headerTitle">Home</span>
+            </div>
+          </div>
+
+          <div class="topbar-actions">
+            <button class="btn-icon" type="button" id="themeToggleBtn" aria-label="Toggle light or dark theme" title="Toggle theme">
+              <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4"></circle>
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+              </svg>
+              <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+              </svg>
+            </button>
+            <button class="btn-icon" type="button" data-nav="notifications" aria-label="Open notifications">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+              </svg>
+              <span class="indicator-dot" id="headerNotifDot" hidden></span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- HOME -->
+        <section class="view active" id="view-home" data-view="home" aria-labelledby="homeHeading">
+          <div class="hero-card">
+            <div>
+              <span class="eyebrow"><span class="eyebrow-dot"></span>Ready for Final Presentation</span>
+              <h1 id="homeHeading">Welcome, <span id="welcomeName">Nithya</span>!</h1>
+              <p class="hero-sub">
+                All core Transcheck workflows—login, search, eligibility check, document upload, checklist, notifications, and privacy—are unified and tested here.
+              </p>
+              <div class="hero-actions">
+                <button class="btn btn-light" type="button" data-nav="search">Check Eligibility</button>
+                <button class="btn btn-ghost-light" type="button" data-nav="documents">Upload Document</button>
+              </div>
+            </div>
+
+            <div class="kpi-grid">
+              <button class="kpi-tile" type="button" data-nav="documents">
+                <span class="kpi-label">Uploaded</span>
+                <strong class="kpi-value" id="kpiDocs">2/4</strong>
+              </button>
+              <button class="kpi-tile" type="button" data-nav="checklist">
+                <span class="kpi-label">Checklist</span>
+                <strong class="kpi-value" id="kpiChecklist">40%</strong>
+              </button>
+              <button class="kpi-tile" type="button" data-nav="search">
+                <span class="kpi-label">Eligibility</span>
+                <strong class="kpi-value" id="kpiElig">Open</strong>
+              </button>
+            </div>
+          </div>
+
+          <div class="action-grid">
+            <button class="action-card" type="button" data-nav="search">
+              <span class="tile-icon tone-teal" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+              </span>
+              <span class="action-copy">
+                <strong>Search &amp; Eligibility</strong>
+                <span>Find requirements and verify readiness.</span>
+              </span>
+              <span class="chevron" aria-hidden="true">&rsaquo;</span>
+            </button>
+
+            <button class="action-card" type="button" data-nav="documents">
+              <span class="tile-icon tone-blue" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="12" y1="18" x2="12" y2="12"></line>
+                  <polyline points="9 15 12 12 15 15"></polyline>
+                </svg>
+              </span>
+              <span class="action-copy">
+                <strong>Document Upload</strong>
+                <span>Upload files with instant validation.</span>
+              </span>
+              <span class="chevron" aria-hidden="true">&rsaquo;</span>
+            </button>
+
+            <button class="action-card" type="button" data-nav="checklist">
+              <span class="tile-icon tone-emerald" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 11 12 14 22 4"></polyline>
+                  <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+                </svg>
+              </span>
+              <span class="action-copy">
+                <strong>Checklist</strong>
+                <span>Track completion step by step.</span>
+              </span>
+              <span class="chevron" aria-hidden="true">&rsaquo;</span>
+            </button>
+
+            <button class="action-card" type="button" data-nav="profile">
+              <span class="tile-icon tone-amber" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2l3 7h7l-5.5 4 2 7L12 16l-6.5 4 2-7L2 9h7z"></path>
+                </svg>
+              </span>
+              <span class="action-copy">
+                <strong>Profile &amp; QA Checks</strong>
+                <span>Run self-test, export data, or sign out.</span>
+              </span>
+              <span class="chevron" aria-hidden="true">&rsaquo;</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- SEARCH & ELIGIBILITY -->
+        <section class="view" id="view-search" data-view="search" aria-labelledby="searchHeading" hidden>
+          <div class="section-header">
+            <h1 id="searchHeading">Search &amp; Eligibility</h1>
+            <p>Search document guidance and run a quick eligibility check for translation.</p>
+          </div>
+
+          <section class="card">
+            <h3>Search Documents &amp; Guides</h3>
+            <div class="toolbar-top">
+              <label class="search-field">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="search" id="guideSearchInput" placeholder="Try: passport, degree, birth certificate, apostille..." autocomplete="off" />
+              </label>
+              <button class="btn btn-secondary btn-sm" type="button" id="clearSearchBtn">Clear</button>
+            </div>
+            <div class="stack compact" id="guideResults"></div>
+          </section>
+
+          <section class="card">
+            <h3>Quick Eligibility Checker</h3>
+            <p class="card-sub">Confirm your document meets certified translation requirements.</p>
+
+            <form id="eligibilityForm" class="elig-form">
+              <div class="two-col">
+                <div class="field">
+                  <label for="eligCountry">Destination Country</label>
+                  <select id="eligCountry">
+                    <option value="Canada">Canada</option>
+                    <option value="United States">United States</option>
+                    <option value="United Kingdom">United Kingdom</option>
+                    <option value="Germany">Germany</option>
+                    <option value="Australia">Australia</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="eligDocType">Document Type</label>
+                  <select id="eligDocType">
+                    <option value="Academic Transcript">Academic Transcript</option>
+                    <option value="Degree Certificate">Degree Certificate</option>
+                    <option value="Birth Certificate">Birth Certificate</option>
+                    <option value="Passport">Passport</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="elig-checks">
+                <label class="inline-check">
+                  <input type="checkbox" id="eligOriginal" checked />
+                  <span>I have the original document or an official certified copy.</span>
+                </label>
+                <label class="inline-check">
+                  <input type="checkbox" id="eligReadable" checked />
+                  <span>All text, stamps, seals, and signatures are clear and readable.</span>
+                </label>
+                <label class="inline-check">
+                  <input type="checkbox" id="eligComplete" checked />
+                  <span>Both front and back pages (if applicable) are included.</span>
+                </label>
+              </div>
+
+              <button class="btn btn-primary" type="submit">Check Eligibility</button>
+            </form>
+
+            <div class="result-banner" id="eligResult" hidden>
+              <div>
+                <strong id="eligResultTitle">Eligible</strong>
+                <p id="eligResultDesc"></p>
+              </div>
+              <button class="btn btn-soft btn-sm" type="button" data-nav="documents">Proceed to Upload</button>
+            </div>
+          </section>
+        </section>
+
+        <!-- DOCUMENTS & UPLOAD -->
+        <section class="view" id="view-documents" data-view="documents" aria-labelledby="docsHeading" hidden>
+          <div class="section-header">
+            <h1 id="docsHeading">Documents &amp; Upload</h1>
+            <p>Upload PDF, JPG, or PNG files (max 10 MB) or update pending document statuses.</p>
+          </div>
+
+          <section class="card upload-box" id="uploadDropzone">
+            <input type="file" id="fileInput" accept=".pdf,.jpg,.jpeg,.png" hidden />
+            <div class="upload-copy">
+              <strong>Upload a Document File</strong>
+              <p>Click to choose a file or drag and drop here. Validated locally in your browser.</p>
+            </div>
+            <div class="upload-actions">
+              <button class="btn btn-primary" type="button" id="chooseFileBtn">Choose File</button>
+            </div>
+            <p class="form-error" id="uploadError" role="alert" hidden></p>
+          </section>
+
+          <div class="chip-strip" role="tablist" aria-label="Filter documents">
+            <button class="chip active" type="button" data-doc-filter="all">All</button>
+            <button class="chip" type="button" data-doc-filter="verified">Verified</button>
+            <button class="chip" type="button" data-doc-filter="uploaded">Uploaded</button>
+            <button class="chip" type="button" data-doc-filter="pending">Pending</button>
+          </div>
+
+          <div class="stack" id="documentsList"></div>
+        </section>
+
+        <!-- CHECKLIST -->
+        <section class="view" id="view-checklist" data-view="checklist" aria-labelledby="checklistHeading" hidden>
+          <div class="section-header">
+            <h1 id="checklistHeading">Checklist</h1>
+            <p>Track every step needed before submitting your certified translation packet.</p>
+          </div>
+
+          <div class="card">
+            <div class="progress-meta">
+              <span id="checklistSummary">0 of 5 completed</span>
+              <strong id="checklistPercent">0%</strong>
+            </div>
+            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="checklistBarWrap">
+              <div class="progress-fill" id="checklistBar" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="chip-strip" role="tablist" aria-label="Filter checklist">
+            <button class="chip active" type="button" data-check-filter="all">All</button>
+            <button class="chip" type="button" data-check-filter="remaining">Remaining</button>
+            <button class="chip" type="button" data-check-filter="done">Completed</button>
+          </div>
+
+          <div class="stack" id="checklistList"></div>
+        </section>
+
+        <!-- NOTIFICATIONS -->
+        <section class="view" id="view-notifications" data-view="notifications" aria-labelledby="notifHeading" hidden>
+          <div class="section-header section-header-row">
+            <div>
+              <h1 id="notifHeading">Notifications</h1>
+              <p>Live updates synced across Home, Documents, and Navigation.</p>
+            </div>
+            <button class="btn btn-secondary btn-sm" type="button" id="markAllReadBtn">Mark all read</button>
+          </div>
+
+          <div class="stack" id="notificationsList"></div>
+        </section>
+
+        <!-- PROFILE, PRIVACY & QA -->
+        <section class="view" id="view-profile" data-view="profile" aria-labelledby="profileHeading" hidden>
+          <div class="section-header">
+            <h1 id="profileHeading">Profile, Privacy &amp; Final QA</h1>
+            <p>Manage your account, export your data, and verify every Transcheck feature.</p>
+          </div>
+
+          <div class="card profile-hero">
+            <div class="avatar" id="profileAvatar">NS</div>
+            <div class="profile-copy">
+              <h2 id="profileName">Nithya Sree</h2>
+              <p id="profileEmail">demo@transcheck.app</p>
+            </div>
+            <button class="btn btn-danger-outline btn-sm" type="button" id="signOutBtn">Sign Out</button>
+          </div>
+
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h3>Feature Readiness Check</h3>
+                <p>Run an instant check on login, search, eligibility, upload, checklist, and navigation.</p>
+              </div>
+              <button class="btn btn-primary btn-sm" type="button" id="runQaBtn">Run QA Check</button>
+            </div>
+            <div class="qa-grid" id="qaList"></div>
+          </section>
+
+          <section class="card">
+            <h3>Privacy &amp; Data Controls</h3>
+            <p class="card-sub">Your session and documents stay locally inside this browser.</p>
+            <div class="card-actions-row">
+              <button class="btn btn-secondary btn-sm" type="button" id="exportJsonBtn">Export My Data (JSON)</button>
+              <button class="btn btn-danger-outline btn-sm" type="button" id="resetAppBtn">Reset Demo Data</button>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Mobile navigation">
+      <div class="bottom-nav-inner" role="tablist">
+        <button class="bnav-item active" type="button" role="tab" aria-selected="true" data-nav="home">
+          <span class="bnav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1z"></path>
+            </svg>
+          </span>
+          <span class="bnav-label">Home</span>
+        </button>
+
+        <button class="bnav-item" type="button" role="tab" aria-selected="false" data-nav="search">
+          <span class="bnav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </span>
+          <span class="bnav-label">Search</span>
+        </button>
+
+        <button class="bnav-item" type="button" role="tab" aria-selected="false" data-nav="documents">
+          <span class="bnav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+            </svg>
+          </span>
+          <span class="bnav-label">Docs</span>
+        </button>
+
+        <button class="bnav-item" type="button" role="tab" aria-selected="false" data-nav="checklist">
+          <span class="bnav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 11 12 14 22 4"></polyline>
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+            </svg>
+          </span>
+          <span class="bnav-label">Checklist</span>
+        </button>
+
+        <button class="bnav-item" type="button" role="tab" aria-selected="false" data-nav="profile">
+          <span class="bnav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+          </span>
+          <span class="bnav-label">Profile</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
